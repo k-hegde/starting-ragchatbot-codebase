@@ -1,0 +1,16 @@
+{
+  "name": "course-materials-assistant-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for the Course Materials Assistant",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write \"**/*.{js,css,html}\"",
+    "format:check": "prettier --check \"**/*.{js,css,html}\"",
+    "lint": "eslint script.js",
+    "check": "npm run format:check && npm run lint"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.0"
+  }
+}
