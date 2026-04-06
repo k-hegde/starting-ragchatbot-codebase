@@ -5,7 +5,17 @@ const API_URL = '/api';
 let currentSessionId = null;
 
 // DOM elements
-let chatMessages, chatInput, sendButton, totalCourses, courseTitles, newChatButton;
+let chatMessages, chatInput, sendButton, totalCourses, courseTitles, newChatButton, themeToggle;
+
+// Apply saved theme before paint to avoid flash.
+// Priority: explicit localStorage choice > OS prefers-color-scheme > default (dark).
+// Always sets data-theme so the attribute is present from the first frame.
+(function () {
+    const saved = localStorage.getItem('theme');
+    const osWantsLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    const theme = saved || (osWantsLight ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+})();
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -16,14 +26,41 @@ document.addEventListener('DOMContentLoaded', () => {
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
     newChatButton = document.getElementById('newChatButton');
+    themeToggle = document.getElementById('themeToggle');
 
     setupEventListeners();
+    syncToggleButton();
     createNewSession();
     loadCourseStats();
 });
 
+// Theme toggle
+function toggleTheme() {
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
+    const newTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    syncToggleButton();
+    setTimeout(() => root.classList.remove('theme-transitioning'), 350);
+}
+
+// Keep the toggle button's accessible attributes in sync with the active theme.
+// aria-pressed communicates current state; aria-label describes the next action.
+function syncToggleButton() {
+    if (!themeToggle) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    themeToggle.setAttribute('aria-pressed', String(isLight));
+    const nextAction = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    themeToggle.setAttribute('aria-label', nextAction);
+    themeToggle.setAttribute('title', nextAction);
+}
+
 // Event Listeners
 function setupEventListeners() {
+    // Theme toggle
+    themeToggle.addEventListener('click', toggleTheme);
+
     // Chat functionality
     sendButton.addEventListener('click', sendMessage);
     chatInput.addEventListener('keypress', (e) => {
