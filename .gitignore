@@ -1,0 +1,11 @@
+# Claude Code settings
+.claude/
+.playwright-mcp/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+Thumbs.db
